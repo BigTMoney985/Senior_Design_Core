@@ -40,11 +40,11 @@ def create_run_model(withdrawal: float = 0.0) -> openmc.Model:
     settings = openmc.Settings(
         run_mode='eigenvalue',
         particles=int(3e4),
-        batches=200,
+        batches=225,
         inactive=30,
         source=openmc.IndependentSource(space=uniform_dist, constraints={'fissionable': True}),
         #output={'tallies': True},
-        photon_transport = True,
+        photon_transport = False,
         max_lost_particles = 400,
     )
 
@@ -96,6 +96,7 @@ elif gv.user_opts.run_mode == 'deplete':
     fission_q = {"U235": 202e+6}  # energy in eV
     power = (50.0e6 / 6) #MW after model is sliced.
     timesteps = [1, 1, 1, 1, 1, 1] # Days
+    model.geometry.determine_paths()
     op = openmc.deplete.CoupledOperator(
         model,
         "chain.xml",
