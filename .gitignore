@@ -10,3 +10,5 @@ materials.xml
 etc.ipynb
 .vscode/
 *.vtk
+*.err
+*.out
