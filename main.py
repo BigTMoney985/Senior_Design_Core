@@ -10,6 +10,7 @@ from geometry.model import create_geometry
 import matplotlib.patches as mpatches
 import argparse
 import math
+from pathlib import Path
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--run-mode', '-r', choices=['plot', 'model', 'search', 'deplete'], default='model')
@@ -98,10 +99,13 @@ if gv.user_opts.run_mode == 'model':
 
 elif gv.user_opts.run_mode == 'deplete':
     model = create_run_model(withdrawal=-82.0) # fully withdrawn is 0.0, fully inserted is -162.5
-    model.export_to_model_xml()
     # ===========================================
     # DEPLETION SETTINGS
     # ===========================================
+
+    for xml_file in ["model.xml", "geometry.xml", "materials.xml", "settings.xml", "tallies.xml", "plots.xml"]:
+        Path(xml_file).unlink(missing_ok=True) # Deletes old model files and whatnot to prevent using the wrong data
+
     fission_q = {"U235": 202e+6}  # energy in eV
     power = (50.0e6 / 6) #MW after model is sliced.
     timesteps = [1, 1, 1, 1, 1, 1] # Days
