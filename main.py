@@ -71,6 +71,8 @@ def create_run_model(withdrawal: float = 0.0) -> openmc.Model:
     for m in model.materials:
         if m not in geom_mats:
             print(f"NOT IN GEOMETRY: id={m.id}, name={m.name}, depletable={m.depletable}") #To fix issues with depletion not working
+        else:
+            print(f"IN GEOMETRY: id={m.id}, name={m.name}, depletable={m.depletable}")
     
     model.materials = openmc.Materials(list(model.geometry.get_all_materials().values()))
     model.geometry.determine_paths()
@@ -96,7 +98,7 @@ if gv.user_opts.run_mode == 'model':
 
 elif gv.user_opts.run_mode == 'deplete':
     model = create_run_model(withdrawal=-82.0) # fully withdrawn is 0.0, fully inserted is -162.5
-
+    model.export_to_model_xml()
     # ===========================================
     # DEPLETION SETTINGS
     # ===========================================
