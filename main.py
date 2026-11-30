@@ -67,6 +67,13 @@ def create_run_model(withdrawal: float = 0.0) -> openmc.Model:
     )
     #model.add_kinetics_parameters_tallies(num_groups=6)
     # This is broken right now, dw about it.
+    geom_mats = set(model.geometry.get_all_materials().values())
+    for m in model.materials:
+        if m not in geom_mats:
+            print(f"NOT IN GEOMETRY: id={m.id}, name={m.name}, depletable={m.depletable}") #To fix issues with depletion not working
+    
+    model.materials = openmc.Materials(list(model.geometry.get_all_materials().values()))
+    model.geometry.determine_paths()
 
     return model
 
@@ -96,7 +103,6 @@ elif gv.user_opts.run_mode == 'deplete':
     fission_q = {"U235": 202e+6}  # energy in eV
     power = (50.0e6 / 6) #MW after model is sliced.
     timesteps = [1, 1, 1, 1, 1, 1] # Days
-    model.geometry.determine_paths()
     op = openmc.deplete.CoupledOperator(
         model,
         "chain.xml",
