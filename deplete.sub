@@ -4,7 +4,9 @@
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=128
 #SBATCH --mem=500G
-#SBATCH --time=04:00:00
+#SBATCH --time=05:00:00
+#SBATCH --mail-type=END
+#SBATCH --mail-user=tommywilliams@mst.edu
 #SBATCH --output=deplete_%j.out
 #SBATCH --error=deplete_%j.err
 

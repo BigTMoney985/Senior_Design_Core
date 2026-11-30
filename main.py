@@ -16,6 +16,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--run-mode', '-r', choices=['plot', 'model', 'search', 'deplete'], default='model')
 parser.add_argument('--compute-choice', '-c', choices=['local', 'hpc'], default='hpc')
 parser.add_argument('--no-tally', action='store_true', help='Disable tallies in the model')
+parser.add_argument('--from-xml', action='store_true', help='Generates the model based on xmls (not model.xml) in the path')
 args = parser.parse_args()
 
 gv.user_opts.run_mode = args.run_mode
@@ -23,7 +24,19 @@ gv.user_opts.compute_choice = args.compute_choice
 
 material_dict, materials = create_materials(gv.user_opts.fuel_choice)
 
+def create_model_from_xmls() -> openmc.Model:
+    model = openmc.Model.from_xml(
+        geometry='geometry.xml',
+        materials='materials.xml',
+        settings='settings.xml',
+    )
+    return model
+
 def create_run_model(withdrawal: float = 0.0) -> openmc.Model:
+
+    if args.from_xml == 'from-xml':
+        return create_model_from_xmls()
+    
     geom = create_geometry(withdrawal=withdrawal)
 
     if not args.no_tally:
@@ -40,7 +53,7 @@ def create_run_model(withdrawal: float = 0.0) -> openmc.Model:
 
     settings = openmc.Settings(
         run_mode='eigenvalue',
-        particles=int(3e4),
+        particles=int(2.5e4),
         batches=225,
         inactive=30,
         source=openmc.IndependentSource(space=uniform_dist, constraints={'fissionable': True}),
@@ -126,7 +139,7 @@ elif gv.user_opts.run_mode == 'search':
         initial_guess=-80.0,
         target=1.0,
         bracket=[-162.5, 0.0],
-        tol=1e-2,
+        tol=1e-3,
         print_iterations=True,
         run_args={'mpi_args': ['mpiexec', '-n', '8']} # Assumes hpc
     )
