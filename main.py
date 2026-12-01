@@ -33,7 +33,7 @@ def create_model_from_xmls() -> openmc.Model:
 
 def create_run_model(withdrawal: float = 0.0) -> openmc.Model:
 
-    if args.from_xml == 'from-xml':
+    if args.from_xml:
         return create_model_from_xmls()
     else:
         geom = create_geometry(withdrawal=withdrawal)
