@@ -30,6 +30,7 @@ def create_model_from_xmls() -> openmc.Model:
         materials='materials.xml',
         settings='settings.xml',
     )
+    model.export_to_model_xml()
     return model
 
 def create_run_model(withdrawal: float = 0.0) -> openmc.Model:
