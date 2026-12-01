@@ -37,62 +37,62 @@ def create_run_model(withdrawal: float = 0.0) -> openmc.Model:
 
     if args.from_xml == 'from-xml':
         return create_model_from_xmls()
-    
-    geom = create_geometry(withdrawal=withdrawal)
-
-    if not args.no_tally:
-        tallies = tally_generator()
-
     else:
-        tallies = openmc.Tallies()
+        geom = create_geometry(withdrawal=withdrawal)
 
-    #bounds = [-20, -20, 0, 20, 20, 150] # for regular unwedged model
-    bounds = [0, 0, 0, 20, 20, 150] # for wedged model
-    uniform_dist = openmc.stats.Box(bounds[:3], bounds[3:]) # type: ignore
+        if not args.no_tally:
+            tallies = tally_generator()
 
-    entropy_mesh = openmc.RegularMesh()
-
-    settings = openmc.Settings(
-        run_mode='eigenvalue',
-        particles=int(2.5e4),
-        batches=225,
-        inactive=30,
-        source=openmc.IndependentSource(space=uniform_dist, constraints={'fissionable': True}),
-        #output={'tallies': True},
-        photon_transport = False,
-        max_lost_particles = 400,
-    )
-
-    n = math.ceil((settings.particles / 20.0)**(1.0 / 3.0))
-    entropy_mesh = openmc.RegularMesh()
-    entropy_mesh.dimension = [n, n, n]
-    entropy_mesh.lower_left = [0, 0, 0] # type: ignore
-    entropy_mesh.upper_right = [20, 20, 150] # type: ignore
-
-    settings.entropy_mesh = entropy_mesh
-
-    # REACTOR KINETICS PARAMATERS FINDING ========================
-    #settings.ifp_n_generation = 10
-
-    model = openmc.Model(
-        geometry=geom,
-        materials=materials,
-        settings=settings,
-        tallies=tallies,
-    )
-    #model.add_kinetics_parameters_tallies(num_groups=6)
-    # This is broken right now, dw about it.
-    geom_mats = set(model.geometry.get_all_materials().values())
-    for m in model.materials:
-        if m not in geom_mats:
-            print(f"NOT IN GEOMETRY: id={m.id}, name={m.name}, depletable={m.depletable}") #To fix issues with depletion not working
         else:
-            print(f"IN GEOMETRY: id={m.id}, name={m.name}, depletable={m.depletable}")
-    
-    model.materials = openmc.Materials(list(model.geometry.get_all_materials().values()))
-    model.geometry.determine_paths()
+            tallies = openmc.Tallies()
 
-    return model
+        #bounds = [-20, -20, 0, 20, 20, 150] # for regular unwedged model
+        bounds = [0, 0, 0, 20, 20, 150] # for wedged model
+        uniform_dist = openmc.stats.Box(bounds[:3], bounds[3:]) # type: ignore
+
+        entropy_mesh = openmc.RegularMesh()
+
+        settings = openmc.Settings(
+            run_mode='eigenvalue',
+            particles=int(2.5e4),
+            batches=225,
+            inactive=30,
+            source=openmc.IndependentSource(space=uniform_dist, constraints={'fissionable': True}),
+            #output={'tallies': True},
+            photon_transport = False,
+            max_lost_particles = 400,
+        )
+
+        n = math.ceil((settings.particles / 20.0)**(1.0 / 3.0))
+        entropy_mesh = openmc.RegularMesh()
+        entropy_mesh.dimension = [n, n, n]
+        entropy_mesh.lower_left = [0, 0, 0] # type: ignore
+        entropy_mesh.upper_right = [20, 20, 150] # type: ignore
+
+        settings.entropy_mesh = entropy_mesh
+
+        # REACTOR KINETICS PARAMATERS FINDING ========================
+        #settings.ifp_n_generation = 10
+
+        model = openmc.Model(
+            geometry=geom,
+            materials=materials,
+            settings=settings,
+            tallies=tallies,
+        )
+        #model.add_kinetics_parameters_tallies(num_groups=6)
+        # This is broken right now, dw about it.
+        geom_mats = set(model.geometry.get_all_materials().values())
+        for m in model.materials:
+            if m not in geom_mats:
+                print(f"NOT IN GEOMETRY: id={m.id}, name={m.name}, depletable={m.depletable}") #To fix issues with depletion not working
+            else:
+                print(f"IN GEOMETRY: id={m.id}, name={m.name}, depletable={m.depletable}")
+        
+        model.materials = openmc.Materials(list(model.geometry.get_all_materials().values()))
+        model.geometry.determine_paths()
+
+        return model
 
 # ================================================
 # WITHDRAWAL SETTINGS FOR MAIN MODEL RUN
