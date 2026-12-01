@@ -9,8 +9,6 @@ from tallies.tally_gen import tally_generator
 from geometry.model import create_geometry
 import matplotlib.patches as mpatches
 import argparse
-import math
-from pathlib import Path
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--run-mode', '-r', choices=['plot', 'model', 'search', 'deplete'], default='model')
@@ -153,6 +151,9 @@ elif gv.user_opts.run_mode == 'plot':
     plot.basis = 'xy'
     plot.origin = (14.5, 8, 75) # plot.origin = (0, 0, 75)
     plot.width = (10, 10) # plot.width = (40, 40)
+    plot.basis = 'xy'
+    plot.origin = (14.5, 8, 75) # plot.origin = (0, 0, 75)
+    plot.width = (10, 10) # plot.width = (40, 40)
     plot.pixels = (2160, 2160)
     plot.color_by = 'material'
     plot.show_overlaps = True
@@ -186,6 +187,7 @@ elif gv.user_opts.run_mode == 'plot':
     if gv.user_opts.legend:
         img = plt.imread(f'{plot.filename}.png')
 
+        extent = [-20.0, 20.0, -20.0, 20.0]
         extent = [-20.0, 20.0, -20.0, 20.0]
 
         fig, ax = plt.subplots(figsize=(10, 8))
