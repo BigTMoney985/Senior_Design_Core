@@ -1,0 +1,21 @@
+#!/bin/bash
+#SBATCH --job-name=openmc_deplete
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=64
+#SBATCH --mem=240G
+#SBATCH --time=05:00:00
+#SBATCH --mail-type=END
+#SBATCH --mail-user=tommywilliams@mst.edu
+#SBATCH --output=deplete_%j.out
+#SBATCH --error=deplete_%j.err
+
+set -euo pipefail
+
+source "$(conda info --base)/etc/profile.d/conda.sh"
+conda activate openmc_env
+
+export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
+
+#time python -u ./main.py -r deplete --no-tally
+time python -u ./main.py -r search --no-tally --from-xml

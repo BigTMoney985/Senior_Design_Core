@@ -1,0 +1,23 @@
+#!/bin/bash
+#SBATCH --job-name=openmc_transport
+#SBATCH --nodes=2
+#SBATCH --ntasks-per-node=2
+#SBATCH --cpus-per-task=32
+#SBATCH --time=02:00:00
+#SBATCH --output=transport_%j.out
+#SBATCH --error=transport_%j.err
+#SBATCH --mem=240G
+
+# Initialize conda in non-interactive batch shells if needed
+
+set -euo pipefail
+
+source "$(conda info --base)/etc/profile.d/conda.sh"
+conda activate openmc_env
+
+export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
+
+time "$CONDA_PREFIX/bin/mpirun" -np "$SLURM_NTASKS" \
+  -ppn 2 \
+  -launcher slurm \
+  openmc

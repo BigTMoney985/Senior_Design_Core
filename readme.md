@@ -1,6 +1,8 @@
 # Senior Design reactor core
 This is the OpenMC model for team 7 in OpenMC. To change iterable variables, please go into the global_vars.py file and update any pertinent variables. When you want to get all your xmls (the stuff you use to run the model) please run main.py. If you have any questions, contact tommywilliams@mst.edu or just send me a teams message and I'll try and help out.
 
+The current critical withdrawal point is: -73.0 cm
+
 ## USAGE
 To run the model, simply run ./main.py
 The arguments are as follows:
@@ -14,6 +16,9 @@ tallies and run settings and may run it.
 This will determine if openmc.run() is called after running the model option. If 'hpc' is selected, 
 the model will not be ran immediately and you will have to do either a mpiexec command or run openmc in 
 the terminal. Using 'local' will call openmc.run() immediately following the generation of the model.xml file.
+
+--no-tally
+Disables all tally gathering and only gets keff values. Can increase performance.
 
 EXAMPLE USAGE:
 ```console
@@ -45,3 +50,5 @@ t-money@chudlaptop:~/Senior_Design_Core$ ./main.py --run-mode plot
 - [ ] Explain how the repo actually works
 - [x] Make inner blades aluminum and not Be
 - [x] Implement an argparse for plot or xml creation
+- [ ] Fix the leakage for real this time for photon transport
+- [ ] fix the env variable for chain files n shit...
