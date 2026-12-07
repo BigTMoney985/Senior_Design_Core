@@ -20,27 +20,65 @@ def tally_generator():
     #                 openmc.EnergyFilter([0., 1.0, 20.0e6])]
     # tally.scores = ['absorption', 'flux', 'fission']
     # tallies.append(tally)
+    def build_mesh_flux_tallies(hub_dist: float, r_mesh: float = 0.5) -> openmc.Tallies:
+        """
+        Places a small cylindrical mesh (r = 0.5 cm, height = 5 cm) at z = 75 cm
+        in each of the 7 flux traps to measure unperturbed flux.
+        """
+        tallies = openmc.Tallies()
+
+        # Global power normalization
+        power_tally = openmc.Tally(name="core_heating")
+        power_tally.scores = ["heating-local"]
+        tallies.append(power_tally)
+
+        # Trap (name, x, y) coordinates
+        traps = [("central_trap", 0.0, 0.0)]
+        for i, ang in enumerate((30.0, 150.0, 270.0)):
+            rad = np.radians(ang)
+            traps.append((f"pos_lobe_{i}", hub_dist * np.cos(rad), hub_dist * np.sin(rad)))
+        for i, ang in enumerate((90.0, 210.0, 330.0)):
+            rad = np.radians(ang)
+            traps.append((f"neg_pinch_{i}", hub_dist * np.cos(rad), hub_dist * np.sin(rad)))
+
+        energy_filter = openmc.EnergyFilter([0.0, 0.625, 1.0e5, 2.0e7])
+
+        for name, cx, cy in traps:
+            mesh = openmc.CylindricalMesh(
+                r_grid=[0.0, r_mesh],
+                z_grid=[72.5, 77.5],
+                origin=(cx, cy, 0.0),
+            )
+            t = openmc.Tally(name=f"flux_{name}")
+            t.filters = [openmc.MeshFilter(mesh), energy_filter]
+            t.scores = ["flux"]
+            tallies.append(t)
+
+        return tallies
+
+    tallies = build_mesh_flux_tallies(10.1716)
+
 
     # ==================================
     # Wedge flux tally
     # ==================================
-    r_grid = np.linspace(0.0, 20.0, 150)          # 150 radial bins (cm)
-    phi_grid = np.linspace(0.0, np.pi / 3.0, 120)  # 120 azimuthal bins across a 60 deg wedge
-    cyl_mesh = openmc.CylindricalMesh(
-        r_grid=r_grid, # pyright: ignore[reportArgumentType]
-        phi_grid=phi_grid, # pyright: ignore[reportArgumentType]
-        z_grid=np.array([70.0, 80.0]), # pyright: ignore[reportArgumentType]
-        origin=(0.0, 0.0, 70.0),
-    )
+    # r_grid = np.linspace(0.0, 20.0, 150)          # 150 radial bins (cm)
+    # phi_grid = np.linspace(0.0, np.pi / 3.0, 120)  # 120 azimuthal bins across a 60 deg wedge
+    # cyl_mesh = openmc.CylindricalMesh(
+    #     r_grid=r_grid, # pyright: ignore[reportArgumentType]
+    #     phi_grid=phi_grid, # pyright: ignore[reportArgumentType]
+    #     z_grid=np.array([70.0, 80.0]), # pyright: ignore[reportArgumentType]
+    #     origin=(0.0, 0.0, 70.0),
+    # )
 
-    evil_ass_tally = openmc.Tally(name="Cylindrical Flux",)
-    evil_ass_tally.filters = [
-        openmc.MeshFilter(cyl_mesh), 
-        openmc.ParticleFilter(['neutron']), 
-        openmc.EnergyFilter([0., 1.0, 20.0e6])
-        ]
-    evil_ass_tally.scores = ["flux"]
-    tallies.append(evil_ass_tally)
+    # evil_ass_tally = openmc.Tally(name="Cylindrical Flux",)
+    # evil_ass_tally.filters = [
+    #     openmc.MeshFilter(cyl_mesh), 
+    #     openmc.ParticleFilter(['neutron']), 
+    #     openmc.EnergyFilter([0., 1.0, 20.0e6])
+    #     ]
+    # evil_ass_tally.scores = ["flux"]
+    # tallies.append(evil_ass_tally)
     # ==================================
     # Full core heating tally
     # ==================================

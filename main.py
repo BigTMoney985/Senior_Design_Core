@@ -9,6 +9,8 @@ from tallies.tally_gen import tally_generator
 from geometry.model import create_geometry
 import matplotlib.patches as mpatches
 import argparse
+import math
+from pathlib import Path
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--run-mode', '-r', choices=['plot', 'model', 'search', 'deplete'], default='model')
@@ -52,8 +54,8 @@ def create_run_model(withdrawal: float = 0.0) -> openmc.Model:
 
         settings = openmc.Settings(
             run_mode='eigenvalue',
-            particles=int(2.5e4),
-            batches=225,
+            particles=int(6e4),
+            batches=200,
             inactive=30,
             source=openmc.IndependentSource(space=uniform_dist, constraints={'fissionable': True}),
             #output={'tallies': True},
