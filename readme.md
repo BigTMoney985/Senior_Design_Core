@@ -51,3 +51,4 @@ t-money@chudlaptop:~/Senior_Design_Core$ ./main.py --run-mode plot
 - [x] Make inner blades aluminum and not Be
 - [x] Implement an argparse for plot or xml creation
 - [ ] Fix the leakage for real this time for photon transport
+- [ ] fix the env variable for chain files n shit...
