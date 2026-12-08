@@ -9,54 +9,54 @@ def tally_generator():
     # Full core flux tally
     # ==================================
 
-    # mesh = openmc.RegularMesh()
-    # mesh.dimension = [200, 200, 1]
-    # mesh.lower_left = [0.0, 0.0, 70.0] #type: ignore
-    # mesh.upper_right = [20.0, 20.0, 80.0] #type: ignore
-    # mesh_filter = openmc.MeshFilter(mesh)
-    # tally = openmc.Tally(name='mesh tally')
-    # tally.filters = [mesh_filter, 
-    #                 openmc.ParticleFilter(['neutron']), 
-    #                 openmc.EnergyFilter([0., 1.0, 20.0e6])]
-    # tally.scores = ['absorption', 'flux', 'fission']
-    # tallies.append(tally)
-    def build_mesh_flux_tallies(hub_dist: float, r_mesh: float = 0.5) -> openmc.Tallies:
-        """
-        Places a small cylindrical mesh (r = 0.5 cm, height = 5 cm) at z = 75 cm
-        in each of the 7 flux traps to measure unperturbed flux.
-        """
-        tallies = openmc.Tallies()
+    mesh = openmc.RegularMesh()
+    mesh.dimension = [500, 500, 1]
+    mesh.lower_left = [-22.0, -22.0, 70.0] #type: ignore
+    mesh.upper_right = [22.0, 22.0, 80.0] #type: ignore
+    mesh_filter = openmc.MeshFilter(mesh)
+    tally = openmc.Tally(name='mesh tally')
+    tally.filters = [mesh_filter, 
+                    openmc.ParticleFilter(['neutron']), 
+                    openmc.EnergyFilter([0., 1.0, 20.0e6])]
+    tally.scores = ['absorption', 'flux', 'fission']
+    tallies.append(tally)
+    # def build_mesh_flux_tallies(hub_dist: float, r_mesh: float = 0.5) -> openmc.Tallies:
+    #     """
+    #     Places a small cylindrical mesh (r = 0.5 cm, height = 5 cm) at z = 75 cm
+    #     in each of the 7 flux traps to measure unperturbed flux.
+    #     """
+    #     tallies = openmc.Tallies()
 
-        # Global power normalization
-        power_tally = openmc.Tally(name="core_heating")
-        power_tally.scores = ["heating-local"]
-        tallies.append(power_tally)
+    #     # Global power normalization
+    #     power_tally = openmc.Tally(name="core_heating")
+    #     power_tally.scores = ["heating-local"]
+    #     tallies.append(power_tally)
 
-        # Trap (name, x, y) coordinates
-        traps = [("central_trap", 0.0, 0.0)]
-        for i, ang in enumerate((30.0, 150.0, 270.0)):
-            rad = np.radians(ang)
-            traps.append((f"pos_lobe_{i}", hub_dist * np.cos(rad), hub_dist * np.sin(rad)))
-        for i, ang in enumerate((90.0, 210.0, 330.0)):
-            rad = np.radians(ang)
-            traps.append((f"neg_pinch_{i}", hub_dist * np.cos(rad), hub_dist * np.sin(rad)))
+    #     # Trap (name, x, y) coordinates
+    #     traps = [("central_trap", 0.0, 0.0)]
+    #     for i, ang in enumerate((30.0, 150.0, 270.0)):
+    #         rad = np.radians(ang)
+    #         traps.append((f"pos_lobe_{i}", hub_dist * np.cos(rad), hub_dist * np.sin(rad)))
+    #     for i, ang in enumerate((90.0, 210.0, 330.0)):
+    #         rad = np.radians(ang)
+    #         traps.append((f"neg_pinch_{i}", hub_dist * np.cos(rad), hub_dist * np.sin(rad)))
 
-        energy_filter = openmc.EnergyFilter([0.0, 0.625, 1.0e5, 2.0e7])
+    #     energy_filter = openmc.EnergyFilter([0.0, 0.625, 1.0e5, 2.0e7])
 
-        for name, cx, cy in traps:
-            mesh = openmc.CylindricalMesh(
-                r_grid=[0.0, r_mesh],
-                z_grid=[72.5, 77.5],
-                origin=(cx, cy, 0.0),
-            )
-            t = openmc.Tally(name=f"flux_{name}")
-            t.filters = [openmc.MeshFilter(mesh), energy_filter]
-            t.scores = ["flux"]
-            tallies.append(t)
+    #     for name, cx, cy in traps:
+    #         mesh = openmc.CylindricalMesh(
+    #             r_grid=[0.0, r_mesh],
+    #             z_grid=[72.5, 77.5],
+    #             origin=(cx, cy, 0.0),
+    #         )
+    #         t = openmc.Tally(name=f"flux_{name}")
+    #         t.filters = [openmc.MeshFilter(mesh), energy_filter]
+    #         t.scores = ["flux"]
+    #         tallies.append(t)
 
-        return tallies
+    #     return tallies
 
-    tallies = build_mesh_flux_tallies(10.1716)
+    # tallies = build_mesh_flux_tallies(10.1716)
 
 
     # ==================================
@@ -103,7 +103,7 @@ def tally_generator():
     # tallies.append(fuel_therm_abs_rate)
 
     heating_tally = openmc.Tally(name='heating rate')
-    heating_tally.scores = ['heating']
+    heating_tally.scores = ['heating-local']
     tallies.append(heating_tally)
 
     return tallies

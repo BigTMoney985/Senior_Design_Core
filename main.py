@@ -46,7 +46,7 @@ def create_run_model(withdrawal: float = 0.0) -> openmc.Model:
         else:
             tallies = openmc.Tallies()
 
-        bounds = [-20, -20, 0, 20, 20, 150] # for regular unwedged model
+        bounds = [-22, -22, 0, 22, 22, 150] # for regular unwedged model
         #bounds = [0, 0, 0, 20, 20, 150] # for wedged model
         uniform_dist = openmc.stats.Box(bounds[:3], bounds[3:]) # type: ignore
 
@@ -54,8 +54,8 @@ def create_run_model(withdrawal: float = 0.0) -> openmc.Model:
 
         settings = openmc.Settings(
             run_mode='eigenvalue',
-            particles=int(2.5e4),
-            batches=200,
+            particles=int(4e5),
+            batches=250,
             inactive=30,
             source=openmc.IndependentSource(space=uniform_dist, constraints={'fissionable': True}),
             #output={'tallies': True},
