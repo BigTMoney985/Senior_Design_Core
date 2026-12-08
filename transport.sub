@@ -2,11 +2,11 @@
 #SBATCH --job-name=openmc_transport
 #SBATCH --nodes=2
 #SBATCH --ntasks-per-node=2
-#SBATCH --cpus-per-task=32
+#SBATCH --cpus-per-task=20
 #SBATCH --time=02:00:00
 #SBATCH --output=transport_%j.out
 #SBATCH --error=transport_%j.err
-#SBATCH --mem=240G
+#SBATCH --mem=100G
 
 # Initialize conda in non-interactive batch shells if needed
 

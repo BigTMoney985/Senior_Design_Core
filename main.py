@@ -46,15 +46,15 @@ def create_run_model(withdrawal: float = 0.0) -> openmc.Model:
         else:
             tallies = openmc.Tallies()
 
-        #bounds = [-20, -20, 0, 20, 20, 150] # for regular unwedged model
-        bounds = [0, 0, 0, 20, 20, 150] # for wedged model
+        bounds = [-20, -20, 0, 20, 20, 150] # for regular unwedged model
+        #bounds = [0, 0, 0, 20, 20, 150] # for wedged model
         uniform_dist = openmc.stats.Box(bounds[:3], bounds[3:]) # type: ignore
 
         entropy_mesh = openmc.RegularMesh()
 
         settings = openmc.Settings(
             run_mode='eigenvalue',
-            particles=int(6e4),
+            particles=int(2.5e4),
             batches=200,
             inactive=30,
             source=openmc.IndependentSource(space=uniform_dist, constraints={'fissionable': True}),
@@ -66,7 +66,8 @@ def create_run_model(withdrawal: float = 0.0) -> openmc.Model:
         n = math.ceil((settings.particles / 20.0)**(1.0 / 3.0))
         entropy_mesh = openmc.RegularMesh()
         entropy_mesh.dimension = [n, n, n]
-        entropy_mesh.lower_left = [0, 0, 0] # type: ignore
+        #entropy_mesh.lower_left = [0, 0, 0] # type: ignore
+        entropy_mesh.lower_left = [-20, -20, 0] # type: ignore
         entropy_mesh.upper_right = [20, 20, 150] # type: ignore
 
         settings.entropy_mesh = entropy_mesh
@@ -112,7 +113,7 @@ if gv.user_opts.run_mode == 'model':
 
 
 elif gv.user_opts.run_mode == 'deplete':
-    model = create_run_model(withdrawal=-82.0) # fully withdrawn is 0.0, fully inserted is -162.5
+    model = create_run_model(withdrawal=-85.0) # fully withdrawn is 0.0, fully inserted is -162.5
     # ===========================================
     # DEPLETION SETTINGS
     # ===========================================
@@ -122,7 +123,7 @@ elif gv.user_opts.run_mode == 'deplete':
 
     fission_q = {"U235": 202e+6}  # energy in eV
     power = (50.0e6 / 6) #MW after model is sliced.
-    timesteps = [1, 1, 1, 1, 1, 1] # Days
+    timesteps = [1] # Days
     op = openmc.deplete.CoupledOperator(
         model,
         "chain.xml",
@@ -142,7 +143,7 @@ elif gv.user_opts.run_mode == 'search':
         bracket=[-162.5, 0.0],
         tol=1e-3,
         print_iterations=True,
-        run_args={'mpi_args': ['mpiexec', '-n', '8']} # Assumes hpc
+        run_args={'mpi_args': ['srun', '--cpu-bind=cores']} # Assumes hpc
     )
 
 elif gv.user_opts.run_mode == 'plot':

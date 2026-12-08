@@ -17,5 +17,5 @@ conda activate openmc_env
 
 export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
 
-#time python -u ./main.py -r deplete --no-tally
-time python -u ./main.py -r search --no-tally --from-xml
+time python -u ./main.py -r deplete --no-tally
+#time python -u ./main.py -r search --no-tally --from-xml
