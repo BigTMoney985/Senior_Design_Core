@@ -57,7 +57,7 @@ for idx, (ang, (cx, cy)) in enumerate(zip(pos_angles, pos_hubs)):
         ax.add_patch(blade_arc)
     
     ax.plot(cx, cy, 'bo', markersize=4.5)
-    ax.text(cx, cy, f" P{idx}\n({int(ang)}°)", fontsize=9, fontweight='bold', color='navy', ha='center', va='center')
+    ax.text(cx, cy, f" P{idx}\n\n({int(ang)}°)", fontsize=9, fontweight='bold', color='navy', ha='center', va='center')
 _outer_blade_arc = blade_arc  # Keep reference for legend
 # 5. Part B: Inward-curving Pinch Wedges on neg_hubs (2 x 60° wedges per neg_hub)
 pinch_specs = [
@@ -82,8 +82,8 @@ _inner_blade_arc = blade_arc  # Keep reference for legend
 ax.legend([_outer_blade_arc, _inner_blade_arc], ['Outer Blade Arc', 'Inner Blade Arc'], loc='lower right', fontsize=14)
 
 for idx, (ang, (cx, cy)) in enumerate(zip(neg_angles, neg_hubs)):
-    ax.plot(cx, cy, 'ro', markersize=7)
-    ax.text(cx, cy, f" N{idx}\n({int(ang)}°)", fontsize=9, fontweight='bold', color='darkred', ha='center', va='center')
+    ax.plot(cx, cy, 'ro', markersize=4.5)
+    ax.text(cx, cy, f" N{idx}\n\n({int(ang)}°)", fontsize=9, fontweight='bold', color='darkred', ha='center', va='center')
 
 # Mark origin (center of the central triangular flux trap)
 ax.plot(0, 0, 'k+', markersize=10, markeredgewidth=2)
@@ -93,10 +93,11 @@ ax.text(0, -1.2, "Central\nFlux Trap", fontsize=8, fontweight='bold', ha='center
 limit = hub_dist + r_blade_out + 2.0
 ax.set_xlim(-limit, limit)
 ax.set_ylim(-limit, limit)
-ax.set_title("3-Lobe Serpentine Core Geometry Skeleton (lobe_3)", fontsize=13, fontweight='bold')
+#ax.set_title("3-Lobe Serpentine Core Geometry Skeleton (lobe_3)", fontsize=13, fontweight='bold')
 ax.set_xlabel("X (cm)")
 ax.set_ylabel("Y (cm)")
 ax.grid(True, linestyle=':', alpha=0.3)
 
 plt.tight_layout()
-plt.show()
+plt.savefig("revolver_core_geometry_skeleton.png", dpi=600)
+#plt.show()
